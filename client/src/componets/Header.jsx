@@ -11,9 +11,9 @@ export default function Header() {
         gap: '1rem',
         width: '100%',
       }}>
-        <Link to="/">Home</Link>
-        <Link to="/about">About</Link>
-        <Link to="/add">Add Game</Link>
+        <Link className="nav-link" to="/">Home</Link>
+        <Link className="nav-link" to="/about">About</Link>
+        <Link className="nav-link" to="/add">Add Game</Link>
       </nav>
     </header>
   );
