@@ -31,11 +31,11 @@ export default function AddItem({ setItems }) {
   }
 
   return (
-    <main>
+    <main className="page add-page">
       <p>This is the page where you can add games to the collection.</p>
       <p>Please fill out all fields.</p>
 
-      <form onSubmit={handleSubmit}>
+      <form className="game-form" onSubmit={handleSubmit}>
         <fieldset>
           <legend>Game Information</legend>
 

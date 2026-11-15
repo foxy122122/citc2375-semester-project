@@ -1,6 +1,6 @@
 export default function About() {
   return (
-    <main>
+    <main className="page about-page">
       <p>This is my CITC 2375 semester project about page.</p>
       <p>
         It exists to solve the problem of the project not being done and to share the games I like.
@@ -9,15 +9,14 @@ export default function About() {
         I can only think of two people who would use this: Me as a show of what I learned and my professor as proof I did what he needed me to do.
       </p>
 
-      <table
+      <table 
         style={{
           margin: '0 auto',
           border: '1px solid white',
           borderCollapse: 'collapse',
           maxWidth: '700px',
           width: '100%',
-        }}
-      >
+        }} className="project-table">
         <caption>Project plan</caption>
         <thead>
           <tr>
