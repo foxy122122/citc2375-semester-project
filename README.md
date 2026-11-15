@@ -45,6 +45,8 @@ week 11: redid the articles system to be more modular. added filter and saving f
 
 week 12: react, had to change a ton behind the scense but looks almost the same to everyone else
 
+week 13: more react stuff, added a new thing to the about
+
 ## Project Description
 
 this is a collection of games for my semester project.

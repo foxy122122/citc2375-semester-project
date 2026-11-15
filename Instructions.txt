@@ -1,266 +1,121 @@
 
-Your main React files should include:
+Part 4: Convert Add Item to a controlled React form
 
-client/
-|-- public/
-|   |-- images/
-|   |-- about.html
-|   |-- add.html
-|
-|-- src/
-|   |-- components/
-|   |   |-- Header.jsx
-|   |   |-- ItemCard.jsx
-|   |   |-- ItemList.jsx
-|   |
-|   |-- App.jsx
-|   |-- App.css
-|   |-- data.js
-|   |-- main.jsx
-|
-|-- package.json
-|-- package-lock.json
-
-
-Step 5: Create the ItemCard component
-
-Create ItemCard.jsx so it receives one item through props, displays its information, and includes the favorite control from Checkpoint 9.
+Replace the temporary Add HTML page with a React form. Each form field must be a controlled input: its value is stored in React state and updated with onChange.
 
 Example:
 
-export default function ItemCard({
-    item,
-    isFavorite,
-    onToggleFavorite
-}) {
-    return (
-        <article>
-            <h2>{item.name}</h2>
-            <p>{item.description}</p>
+const [title, setTitle] = useState('');
 
-            <button
-                type="button"
-                aria-pressed={isFavorite}
-                onClick={() => onToggleFavorite(item.id)}
-            >
-                {isFavorite ? "★ Favorite" : "☆ Add to favorites"}
-            </button>
-        </article>
-    );
-}
+<label htmlFor="title">Title</label>
+<input
+    id="title"
+    value={title}
+    onChange={(event) => setTitle(event.target.value)}
+/>
 
-Adapt this component to display the actual properties from your item objects. Your favorite control must update when clicked.
-Step 6: Create the ItemList component
+Apply the same pattern to the fields required by your project's item objects.
+Submit the form
 
-Create ItemList.jsx so it receives the items to display and uses map() to render an ItemCard for each item.
+When the form submits:
+
+    prevent the normal browser submission;
+    create a new item object with a unique ID;
+    include all properties required by your project;
+    add the new object to the collection state; and
+    allow the user to see the new item without reloading the page.
 
 Example:
 
-import ItemCard from './ItemCard.jsx';
+function handleSubmit(event) {
+    event.preventDefault();
 
-export default function ItemList({
-    items,
-    favoriteIds,
-    onToggleFavorite
-}) {
-    if (items.length === 0) {
-        return <p>No matching items were found.</p>;
-    }
+    const newItem = {
+        id: Date.now(),
+        title: title
+        // Add the remaining properties for your project.
+    };
 
-    return (
-        <section>
-            {items.map(item => (
-                <ItemCard
-                    key={item.id}
-                    item={item}
-                    isFavorite={favoriteIds.includes(item.id)}
-                    onToggleFavorite={onToggleFavorite}
-                />
-            ))}
-        </section>
-    );
+    setItems(currentItems => [
+        ...currentItems,
+        newItem
+    ]);
 }
 
-Each item must use its unique ID as the React key. Preserve the no-results behavior from Checkpoint 9.
-Step 7: Assemble the application in App.jsx
+It is acceptable for newly added items to disappear after
+ a browser refresh at this stage. Persistent collection storage will be handled later.
 
-In App.jsx, import useState, your components, and your exported item array. Use React state to track the selected category and favorite item IDs.
+Part 5: Refactor favorite persistence with useEffect
 
-A simplified example is shown below:
+Checkpoint 10 already stores favorite IDs in localStorage.
+ In this checkpoint, refactor the saving behavior to use useEffect.
 
-import { useState } from 'react';
-import Header from './components/Header.jsx';
-import ItemList from './components/ItemList.jsx';
-import { items } from './data.js';
-import './App.css';
+Continue restoring the initial favorite state from localStorage:
 
-export default function App() {
-    const [selectedCategory, setSelectedCategory] =
-        useState(() => {
-            return localStorage.getItem(
-                'myProject.selectedCategory'
-            ) || 'All';
-        });
-
-    const [favoriteIds, setFavoriteIds] =
-        useState(() => {
-            const saved = localStorage.getItem(
-                'myProject.favoriteIds'
-            );
-
-            return saved ? JSON.parse(saved) : [];
-        });
-
-    function handleCategoryChange(event) {
-        const category = event.target.value;
-
-        setSelectedCategory(category);
-        localStorage.setItem(
-            'myProject.selectedCategory',
-            category
-        );
-    }
-
-    function handleToggleFavorite(itemId) {
-        const updated = favoriteIds.includes(itemId)
-            ? favoriteIds.filter(id => id !== itemId)
-            : [...favoriteIds, itemId];
-
-        setFavoriteIds(updated);
-
-        localStorage.setItem(
-            'myProject.favoriteIds',
-            JSON.stringify(updated)
-        );
-    }
-
-    const filteredItems =
-        selectedCategory === 'All'
-            ? items
-            : items.filter(
-                item => item.category === selectedCategory
-            );
-
-    return (
-        <>
-            <Header />
-
-            <main>
-                <label htmlFor="category-filter">
-                    Category
-                </label>
-
-                <select
-                    id="category-filter"
-                    value={selectedCategory}
-                    onChange={handleCategoryChange}
-                >
-                    <option value="All">
-                        All categories
-                    </option>
-                </select>
-
-                <ItemList
-                    items={filteredItems}
-                    favoriteIds={favoriteIds}
-                    onToggleFavorite={handleToggleFavorite}
-                />
-            </main>
-        </>
+const [favoriteIds, setFavoriteIds] = useState(() => {
+    const saved = localStorage.getItem(
+        'myProject.favoriteIds'
     );
-}
 
-This is only an example. Use your own categories, storage keys, item properties, and markup.
+    return saved ? JSON.parse(saved) : [];
+});
 
-Use the same localStorage keys from Checkpoint 9 when possible so previously saved preferences continue to work.
+Then use an effect to synchronize changes:
 
-You do not need useEffect or React Router for this checkpoint.
-Imports
+useEffect(() => {
+    localStorage.setItem(
+        'myProject.favoriteIds',
+        JSON.stringify(favoriteIds)
+    );
+}, [favoriteIds]);
 
-Import paths are relative to the file containing the import.
+Use the same storage key from your Checkpoint 10 project.
+Your favorite event handler should update React state;
+ the effect should handle saving that state to localStorage.
 
-import { useState } from 'react';
-import { items } from './data.js';
-import ItemCard from './ItemCard.jsx';
+Part 6: Configure Render for BrowserRouter
 
-Do not import anything from client-static.
-Step 8: Test the React application
+BrowserRouter uses routes such as /about and /add.
+ Render must send those requests to your React application's
+  index.html so React Router can handle them.
 
-From the client folder, run:
+Open your existing Render Static Site and add the following Rewrite rule
+ in the Redirects/Rewrites settings:
+Required Render rewrite rule Setting 	Value
+Source 	/*
+Destination 	/index.html
+Action 	Rewrite
+
+Use Rewrite, not Redirect. A rewrite serves index.html while keeping the requested route in the browser's address bar.
+
+Your existing Render build settings from Checkpoint 10 remain unchanged:
+Render build settings Setting 	Value
+Root Directory 	client
+Build Command 	npm ci && npm run build
+Publish Directory 	dist
+
+Part 7: Test the checkpoint
+
+Run the application locally:
 
 npm run dev
 
 Verify that:
 
-    your title, navigation, styling, and images appear;
-    at least six items render through React components;
-    existing non-home pages still open;
-    category filtering works;
-    a no-results message appears when appropriate;
-    favorite controls toggle correctly;
-    favorite choices remain after a refresh; and
-    the selected category remains after a refresh.
+    Home, About, and Add Item are React views;
 
-Check the browser console and VS Code terminal for errors.
+    navigation uses React Router and does not reload the page;
+    
+    the old temporary About and Add HTML pages are no longer required;
+    the existing collection displays correctly;
+    category filtering and no-results behavior still work;
+    favorites toggle correctly and remain saved after refresh;
+    the Add Item form is controlled;
+    submitting the form adds a new item without reloading the page; and
+    the new item appears in the collection during the current session.
 
-Stop the development server and create a production build:
+Stop the development server and run:
 
 npm run build
 
-The build must complete successfully. If you preserved static pages in public, confirm that they also appear in client/dist.
-
-Do not commit node_modules or dist.
-Part 3: Commit and deploy
-Step 1: Commit the checkpoint
-
-    Choose File > Save All.
-    Open Source Control and review your changes.
-    Make sure you are not committing node_modules, dist, secrets, or unrelated files.
-    Stage all checkpoint files.
-
-    Use this commit message exactly:
-
-    Project checkpoint 10: React migration
-
-    Commit the changes, but do not Sync Changes yet.
-
-Step 2: Update Render
-
-Open your existing Render Static Site. Do not create a new service.
-Required Render build settings Setting 	Value
-Root Directory 	client
-Build Command 	npm ci && npm run build
-Publish Directory 	dist
-
-Save the settings.
-Step 3: Push and verify
-
-    Return to VS Code and click Sync Changes.
-    Verify the new commit appears on GitHub.
-    Watch the automatic Render deployment.
-    Wait until the deployment shows Live.
-    Open the public site and repeat your navigation, filtering, favorite, persistence, and page-refresh tests.
-
-If deployment fails, correct the problem locally, run npm run build again, commit the fix, sync to GitHub, and verify the new Render deployment.
-Submission
-
-    Open the successfully deployed commit on GitHub and copy its short commit ID.
-
-    Create checkpoint-10.txt outside the GitHub repository with:
-
-    Name: YOUR NAME
-    Project title: YOUR PROJECT TITLE
-    GitHub repository: https://github.com/YOUR-USERNAME/YOUR-REPOSITORY
-    Live frontend: https://YOUR-SITE.onrender.com
-    Commit: SHORT-COMMIT-ID
-    Checkpoint notes: One or two sentences describing what you changed this week.
-
-    Verify that the commit ID matches the version deployed on Render.
-    Upload checkpoint-10.txt to this Brightspace assignment.
-
-Grading (10 points)
-
-    6 points: React migration requirements are complete and working, including components, props, map(), state, filtering, favorites, persistence, existing navigation/pages, and a successful production build.
-    2 points: The checkpoint is committed and pushed to GitHub.
-    1 point: The Render deployment is live and matches the submitted commit.
-    1 point: The Brightspace submission contains working links and the correct commit ID.
+The production build must complete successfully before you push your checkpoint. Do not commit node_modules or dist.

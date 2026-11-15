@@ -1,16 +1,20 @@
+import { Link } from 'react-router';
+import '../App.css';
 export default function Header() {
   return (
-    <header><hr />
+    <header>
+      <hr />
       <h1>Cool Game Collection</h1>
-    
-    <nav aria-label="Main navigation" style={{
+
+      <nav aria-label="Main navigation" style={{
         display: 'flex',
-         gap: 0,
-         width: '100%',
-        }}>
-      <p class="nav-link"><a href="">index</a></p>
-      <p class="nav-link"><a href="./about.html">about</a></p>
-      <p class="nav-link"><a href="./add.html">add game</a></p>
-    </nav></header>
+        gap: '1rem',
+        width: '100%',
+      }}>
+        <Link to="/">Home</Link>
+        <Link to="/about">About</Link>
+        <Link to="/add">Add Game</Link>
+      </nav>
+    </header>
   );
 }

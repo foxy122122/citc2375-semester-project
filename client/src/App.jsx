@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Routes, Route } from 'react-router';
 import Header from './componets/Header.jsx';
-import ItemList from './componets/ItemList.jsx';
-import { games } from './data.js';
+import Home from './views/Home.jsx';
+import About from './views/About.jsx';
+import AddItem from './views/AddItem.jsx';
+import { games as initialItems } from './data.js';
 import './App.css';
-
 
 export default function App() {
     const [selectedCategory, setSelectedCategory] =
@@ -13,17 +15,23 @@ export default function App() {
             ) || '';
         });
 
-    const [favoriteIds, setFavoriteIds] =
-        useState(() => {
-            const saved = localStorage.getItem(
-                'myProject.savedFavoriteIds'
-            );
+    const [items, setItems] = useState(initialItems);
 
-            return saved ? JSON.parse(saved) : [];
-        });
+    const [favoriteIds, setFavoriteIds] = useState(() => {
+        const saved = localStorage.getItem(
+            'myProject.savedFavoriteIds'
+        );
 
+        return saved ? JSON.parse(saved) : [];
+    });
 
-        
+    useEffect(() => {
+        localStorage.setItem(
+            'myProject.savedFavoriteIds',
+            JSON.stringify(favoriteIds)
+        );
+    }, [favoriteIds]);
+
     function handleCategoryChange(event) {
         const category = event.target.value;
 
@@ -35,22 +43,17 @@ export default function App() {
     }
 
     function handleToggleFavorite(itemId) {
-        const updated = favoriteIds.includes(itemId)
-            ? favoriteIds.filter(id => id !== itemId)
-            : [...favoriteIds, itemId];
-
-        setFavoriteIds(updated);
-
-        localStorage.setItem(
-            'myProject.savedFavoriteIds',
-            JSON.stringify(updated)
+        setFavoriteIds(currentIds =>
+            currentIds.includes(itemId)
+                ? currentIds.filter(id => id !== itemId)
+                : [...currentIds, itemId]
         );
     }
 
     const filteredItems =
         selectedCategory === ''
-            ? games
-            : games.filter(
+            ? items
+            : items.filter(
                 game => game.type === selectedCategory
             );
 
@@ -58,30 +61,25 @@ export default function App() {
         <>
             <Header />
 
-            <main>
-    <p>This is my CITC 2375 semester project.</p>
-    <p></p>
-                <label htmlFor="category-filter">
-                    Filter games by genre:
-                </label>
-
-                <select
-                    id="category-filter"
-                    value={selectedCategory}
-                    onChange={handleCategoryChange}
-                >
-        <option value="">All Genres</option>
-        <option value="survival horror">Survival Horror</option>
-        <option value="gacha">Gacha</option>
-        <option value="colony sim">Colony Simulation</option>
-                </select>
-
-                <ItemList
-                    items={filteredItems}
-                    favoriteIds={favoriteIds}
-                    onToggleFavorite={handleToggleFavorite}
+            <Routes>
+                <Route
+                    path="/"
+                    element={
+                        <Home
+                            items={filteredItems}
+                            selectedCategory={selectedCategory}
+                            onCategoryChange={handleCategoryChange}
+                            favoriteIds={favoriteIds}
+                            onToggleFavorite={handleToggleFavorite}
+                        />
+                    }
                 />
-            </main>
+                <Route path="/about" element={<About />} />
+                <Route
+                    path="/add"
+                    element={<AddItem items={items} setItems={setItems} />}
+                />
+            </Routes>
         </>
     );
 }
