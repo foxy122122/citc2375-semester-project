@@ -47,6 +47,8 @@ week 12: react, had to change a ton behind the scense but looks almost the same 
 
 week 13: more react stuff, added a new thing to the about
 
+week 14: added type script and finally added the 3 other games
+
 ## Project Description
 
 this is a collection of games for my semester project.
