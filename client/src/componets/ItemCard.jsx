@@ -33,7 +33,7 @@ export default function ItemCard({
                     <img src={item.img} alt={item.name} />
                     <p class="genre">genre: {item.type}</p>
                     <p>{item.description}</p>
-                    <p>Price: {item.price === 0 ? 'Free' : `$${item.price}`}</p>
+                    <p>Price: {item.price === 0 ? 'Free' : item.price !== null ? `$${item.price}` : 'N/A'}</p>
                     <p>Rating: {item.rating !== null ? item.rating : 'N/A'}</p>
                     <button class="steamlink" type="button"><a target="_blank" href={item.steamLink}>Steam page</a></button>
                     </div>

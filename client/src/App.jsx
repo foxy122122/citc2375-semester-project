@@ -4,8 +4,8 @@ import Header from './componets/Header.jsx';
 import Home from './views/Home.jsx';
 import About from './views/About.jsx';
 import AddItem from './views/AddItem.jsx';
-import { games as initialItems } from './data.js';
 import './App.css';
+import { loadItems } from './api';
 
 export default function App() {
     const [selectedCategory, setSelectedCategory] =
@@ -15,7 +15,29 @@ export default function App() {
             ) || '';
         });
 
-    const [items, setItems] = useState(initialItems);
+    const [items, setItems] = useState([]);
+const [isLoading, setIsLoading] = useState(true);
+const [errorMessage, setErrorMessage] = useState('');
+
+    useEffect(() => {
+    async function load() {
+        try {
+            const seedItems = await loadItems();
+            setItems(seedItems);
+            setErrorMessage('');
+        } catch (error) {
+            setErrorMessage(
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to load games.'
+            );
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    load();
+    }, []);
 
     const [favoriteIds, setFavoriteIds] = useState(() => {
         const saved = localStorage.getItem(
@@ -58,8 +80,14 @@ export default function App() {
             );
 
     return (
-        <>
-            <Header />
+    <>
+        <Header />
+
+        {isLoading && <p role="status">Loading games...</p>}
+
+        {errorMessage && (
+            <p role="alert">Error: {errorMessage}</p>
+        )}
 
             <Routes>
                 <Route

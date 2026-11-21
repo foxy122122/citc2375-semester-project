@@ -23,6 +23,9 @@ export default function Home({
         <option value="survival horror">Survival Horror</option>
         <option value="gacha">Gacha</option>
         <option value="colony sim">Colony Simulation</option>
+        <option value="management simulation">Management Simulation</option>
+        <option value="deck builder">Deck Builder</option>
+        <option value="moba">MOBA</option>
       </select>
 
       <ItemList
