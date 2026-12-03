@@ -1,0 +1,90 @@
+Include reproducible examples of your API requests. You may create a server/api-tests.http file for VS Code REST Client or document equivalent sample requests in your README.md.
+
+Your examples must cover GET-all, GET-one, POST, PUT, and DELETE.
+
+http://localhost:3000/api/items/6
+{
+  "id": 6,
+  "name": "Deadlock",
+  "img": "../images/DL.jpg",
+  "type": "moba proably",
+  "description": "deadlock is a moba that is not even officaly out, yet is already one of the most played games on steam. this is because anyone can invite anyone to play it for free. it is home to a very unique cast of characters that range for psychopathic vapire to a bird that throws pillows. it is one of the more beginner friendly mobas. only downside is the comunity is full of crazy people.0",
+  "price": null,
+  "rating": 90,
+  "steamLink": "https://store.steampowered.com/app/1422450/Deadlock/"
+}
+http://localhost:3000/api/items
+[
+  {
+    "id": 1,
+    "name": "RimWorld",
+    "img": "../images/rimworld.jpg",
+    "type": "colony sim",
+    "description": "a colony management game that has a very big modding community meaning you can do anything from starting a murder cult to start a hotel and give free healthcare to all or even become a cartel",
+    "price": 34.99,
+    "rating": 95,
+    "steamLink": "https://store.steampowered.com/app/294100/RimWorld/"
+  },
+  {
+    "id": 2,
+    "name": "Limbus Company",
+    "img": "../images/limbus.jpg",
+    "type": "gacha",
+    "description": "2",
+    "price": 0,
+    "rating": 99,
+    "steamLink": "https://store.steampowered.com/app/1973530/Limbus_Company/"
+  },
+  {
+    "id": 3,
+    "name": "Barotrauma",
+    "img": "../images/capsule_616x353.jpg",
+    "type": "survival horror",
+    "description": "a co-op game where you and your crew manage a submarine doing missions on your way to the center of Europa ",
+    "price": 34.99,
+    "rating": 95,
+    "steamLink": "https://store.steampowered.com/app/602960/Barotrauma/"
+  },
+  {
+    "id": 4,
+    "name": "Lobotomy Corporation | Monster Management Simulation",
+    "img": "../images/LC.jpg",
+    "type": "management simulation",
+    "description": "lovotomy corporation (full title Lobotomy Corporation | Monster Management Simulation) is about managing a company that extracts energy from monsters. The game is inspired by the SCP Foundation and many consider its difficulty curve to be a wall. ive never beaten it but i still enjoyed it",
+    "price": 24.99,
+    "rating": 90,
+    "steamLink": "https://store.steampowered.com/app/568220/Lobotomy_Corporation_Monster_Management_Simulation/"
+  },
+  {
+    "id": 5,
+    "name": "Library Of Ruina",
+    "img": "../images/LoR.jpg",
+    "type": "deck builder",
+    "description": "library of runia is a card game that take place in the same universe as lobotomy corporation, and limbuscompany. it is a deck builder that the guinness world record holder for the Longest Video Game Campaign. it takes place after lobotomy corp but before limbus company. even if you arnt a big fan of games, id suggest watching somone play to see the story. it is also very difficult but not as bad of a dificulty curve as lobotomy corporation.",
+    "price": 29.99,
+    "rating": 95,
+    "steamLink": "https://store.steampowered.com/app/1256670/Library_Of_Ruina/"
+  },
+  {
+    "id": 6,
+    "name": "Deadlock",
+    "img": "../images/DL.jpg",
+    "type": "moba proably",
+    "description": "deadlock is a moba that is not even officaly out, yet is already one of the most played games on steam. this is because anyone can invite anyone to play it for free. it is home to a very unique cast of characters that range for psychopathic vapire to a bird that throws pillows. it is one of the more beginner friendly mobas. only downside is the comunity is full of crazy people.0",
+    "price": null,
+    "rating": 90,
+    "steamLink": "https://store.steampowered.com/app/1422450/Deadlock/"
+  }
+]
+http://localhost:3000/api/health
+{"status":"ok"}
+drake@sliver-of-silver:~$ curl -X PUT http://localhost:3000/api/items/6 -H "Content-type: application/json" -d ' {"id":6,"name":"Deadlock","img":"../images/DL.jpg","type":"moba proably","description":"deadlock is a moba that is not even officaly out, yet is already one of the most played games on steam. this is because anyone can invite anyone to play it for free. it is home to a very unique cast of characters that range for psychopathic vapire to a bird that throws pillows. it is one of the more beginner friendly mobas. only downside is the comunity is full of crazy people.0","price":null,"rating":90,"steamLink":"https://store.steampowered.com/app/1422450/Deadlock/"} '
+{"id":6,"name":"Deadlock","img":"../images/DL.jpg","type":"moba proably","description":"deadlock is a moba that is not even officaly out, yet is already one of the most played games on steam. this is because anyone can invite anyone to play it for free. it is home to a very unique cast of characters that range for psychopathic vapire to a bird that throws pillows. it is one of the more beginner friendly mobas. only downside is the comunity is full of crazy people.0","price":null,"rating":90,"steamLink":"https://store.steampowered.com/app/1422450/Deadlock/"}drake@sliver-of-silver:~$ c http://localhost:3000/api/items/6
+{"id":6,"name":"Deadlock","img":"../images/DL.jpg","type":"moba proably","description":"deadlock is a moba that is not even officaly out, yet is already one of the most played games on steam. this is because anyone can invite anyone to play it for free. it is home to a very unique cast of characters that range for psychopathic vapire to a bird that throws pillows. it is one of the more beginner friendly mobas. only downside is the comunity is full of crazy people.0","price":null,"rating":90,"steamLink":"https://store.steampowered.com/app/1422450/Deadlockdrake@sliver-of-silver:~$ ~$ cu-X DELETE http://localhost:3000/api/items/6 -H "Content-type: application/json" -d ' {"id":6,"name":"Deadlock","img":"../images/DL.jpg","type":"moba proably","description":"deadlock is a moba that is not even officaly out, yet is already one of the most played games on steam. this is because anyone can invite anyone to play it for free. it is home to a very unique cast of characters that range for psychopathic vapire to a bird that throws pillows. it is one of the more beginner friendly mobas. only downside is the comunity is full of crazy people.0","price":null,"rating":90,"steamLink":"https://store.steampowered.com/app/1422450/Deadlock/"} '
+drake@sliver-of-silver:~$ curl http://localhost:3000/api/items/6
+ 
+drake@sliver-of-silver:~$ curl -X POST http://localhost:3000/api/items \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Example item","description":"Test item"}'
+drake@sliver-of-silver:~$ curl http://localhost:3000/api/items/7
+{"name":"Example item","description":"Test item","id":7}
