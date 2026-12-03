@@ -1,13 +1,30 @@
 
 import ItemList from '../componets/ItemList.jsx';
 
+const categoryLabels = {
+  'survival horror': 'Survival Horror',
+  gacha: 'Gacha',
+  'colony sim': 'Colony Simulation',
+  'management simulation': 'Management Simulation',
+  'deck builder': 'Deck Builder',
+  moba: 'MOBA',
+};
+
 export default function Home({
   items,
+  categories,
   selectedCategory,
   onCategoryChange,
   favoriteIds,
   onToggleFavorite,
 }) {
+  const categoryOptions = [
+    ...new Set([
+      ...categories,
+      ...(selectedCategory ? [selectedCategory] : []),
+    ]),
+  ];
+
   return (
     <main>
       <p>This is my CITC 2375 semester project.</p>
@@ -20,12 +37,11 @@ export default function Home({
         onChange={onCategoryChange}
       >
         <option value="">All Genres</option>
-        <option value="survival horror">Survival Horror</option>
-        <option value="gacha">Gacha</option>
-        <option value="colony sim">Colony Simulation</option>
-        <option value="management simulation">Management Simulation</option>
-        <option value="deck builder">Deck Builder</option>
-        <option value="moba">MOBA</option>
+        {categoryOptions.map((category) => (
+          <option key={category} value={category}>
+            {categoryLabels[category] || category}
+          </option>
+        ))}
       </select>
 
       <ItemList

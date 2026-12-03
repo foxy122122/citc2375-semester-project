@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createItem } from '../api';
 
 export default function AddItem({ setItems }) {
   const [title, setTitle] = useState('');
@@ -6,34 +7,52 @@ export default function AddItem({ setItems }) {
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('');
   const [steamLink, setSteamLink] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setIsSubmitting(true);
+    setErrorMessage('');
+    setSuccessMessage('');
 
     const newItem = {
-      id: Date.now(),
       name: title,
       img: image,
       type: genre,
       description,
       price: null,
-      rating: null,
+      rating: 0,
       steamLink,
     };
 
-    setItems(currentItems => [...currentItems, newItem]);
+    try {
+      const createdItem = await createItem(newItem);
+      setItems(currentItems => [...currentItems, createdItem]);
 
-    setTitle('');
-    setGenre('');
-    setDescription('');
-    setImage('');
-    setSteamLink('');
+      setTitle('');
+      setGenre('');
+      setDescription('');
+      setImage('');
+      setSteamLink('');
+      setSuccessMessage(`${createdItem.name} was added.`);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Unable to add game.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <main className="page add-page">
       <p>This is the page where you can add games to the collection.</p>
       <p>Please fill out all fields.</p>
+
+      {errorMessage && <p role="alert">Error: {errorMessage}</p>}
+      {successMessage && <p role="status">{successMessage}</p>}
 
       <form className="game-form" onSubmit={handleSubmit}>
         <fieldset>
@@ -100,7 +119,9 @@ export default function AddItem({ setItems }) {
           <p>Steam link: a link to the Steam page of the game.</p>
         </fieldset>
 
-        <button type="submit">Add Game</button>
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Adding Game...' : 'Add Game'}
+        </button>
       </form>
     </main>
   );

@@ -78,6 +78,7 @@ const [errorMessage, setErrorMessage] = useState('');
             : items.filter(
                 game => game.type === selectedCategory
             );
+    const categories = [...new Set(items.map(game => game.type))];
 
     return (
     <>
@@ -95,6 +96,7 @@ const [errorMessage, setErrorMessage] = useState('');
                     element={
                         <Home
                             items={filteredItems}
+                            categories={categories}
                             selectedCategory={selectedCategory}
                             onCategoryChange={handleCategoryChange}
                             favoriteIds={favoriteIds}
