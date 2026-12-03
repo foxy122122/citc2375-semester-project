@@ -1,121 +1,603 @@
+Exam 2: Final Semester Project — React + Express REST API Deployment
 
-Part 4: Convert Add Item to a controlled React form
+Exam 2 is the cumulative assessment of your semester project. You will extend the React application you developed throughout the semester by creating a Node.js/Express REST API, connecting the frontend to that API, and deploying both applications to Render.
 
-Replace the temporary Add HTML page with a React form. Each form field must be a controlled input: its value is stored in React state and updated with onChange.
+You will work on the project during Weeks 15–16. The completed project and demonstration are due during the scheduled final-exam window.
 
-Example:
+In addition to submitting your completed project, you will create a short technical demonstration showing the functionality of your deployed application and highlighting selected React, TypeScript, Express, and REST API implementation details.
 
-const [title, setTitle] = useState('');
+Important: You may and should reuse the work completed throughout the semester. The exam evaluates the cumulative quality of your completed project, not whether every file was created during the exam window.
+Final Project Requirements
 
-<label htmlFor="title">Title</label>
-<input
-    id="title"
-    value={title}
-    onChange={(event) => setTitle(event.target.value)}
-/>
+Your completed application must include:
 
-Apply the same pattern to the fields required by your project's item objects.
-Submit the form
+    A functional React frontend retaining the features developed earlier in the semester.
+    A Node.js/Express REST API containing at least six project-specific items.
+    REST endpoints supporting GET (all and individual items), POST, PUT, and DELETE.
+    A React frontend that retrieves items from the API and submits new items through a form.
+    A React Static Site and Express Web Service deployed to Render.
+    A GitHub repository containing the complete application and documentation.
+    A project demonstration showing the deployed application and selected technical implementation details.
 
-When the form submits:
+Architecture: Use one GitHub repository containing a client folder for React and a server folder for Express. The React frontend will be deployed as a Render Static Site,
+ and the Express API will be deployed as a Render Web Service.
 
-    prevent the normal browser submission;
-    create a new item object with a unique ID;
-    include all properties required by your project;
-    add the new object to the collection state; and
-    allow the user to see the new item without reloading the page.
+Database: A database is not required. Your Express API will store items in an in-memory array. Changes made through the API do not need to persist after the server restarts.
 
-Example:
+Submission: Submit one ZIP file containing the completed project and the required demonstration information. Only the final application will be graded; intermediate versions do not need to be submitted.
+Visual Studio Code Workflow
 
-function handleSubmit(event) {
-    event.preventDefault();
+Keep your semester-project repository open in Visual Studio Code throughout the exam.
 
-    const newItem = {
-        id: Date.now(),
-        title: title
-        // Add the remaining properties for your project.
-    };
+    Use the Explorer view to create and edit files and folders.
+    Use Source Control (Ctrl+Shift+G) to stage, commit, and push changes to GitHub.
+    Use Terminal > New Terminal to run Node, npm, and Vite commands.
+    You do not need command-line Git commands for this exam.
 
-    setItems(currentItems => [
-        ...currentItems,
-        newItem
-    ]);
-}
+Stage 1 — Build the Express REST API (Weeks 15–16)
 
-It is acceptable for newly added items to disappear after
- a browser refresh at this stage. Persistent collection storage will be handled later.
+In this stage, you will create a Node.js/Express server that provides access to your semester-project data through REST endpoints.
 
-Part 5: Refactor favorite persistence with useEffect
+    In VS Code Explorer, select the root of your semester-project repository and click New Folder. Name the folder server.
 
-Checkpoint 10 already stores favorite IDs in localStorage.
- In this checkpoint, refactor the saving behavior to use useEffect.
+    Your repository should contain both the existing client folder and the new server folder.
 
-Continue restoring the initial favorite state from localStorage:
+    Right-click the server folder and choose Open in Integrated Terminal. Confirm that the terminal is operating inside the server directory.
 
-const [favoriteIds, setFavoriteIds] = useState(() => {
-    const saved = localStorage.getItem(
-        'myProject.favoriteIds'
-    );
+    Initialize the Node.js project and install Express and CORS:
 
-    return saved ? JSON.parse(saved) : [];
-});
+    npm init -y
+    npm install express cors
 
-Then use an effect to synchronize changes:
+    This creates package.json, package-lock.json, and installs the required dependencies.
 
-useEffect(() => {
-    localStorage.setItem(
-        'myProject.favoriteIds',
-        JSON.stringify(favoriteIds)
-    );
-}, [favoriteIds]);
+    Open server/package.json and configure the scripts section:
 
-Use the same storage key from your Checkpoint 10 project.
-Your favorite event handler should update React state;
- the effect should handle saving that state to localStorage.
+    "scripts": {
+      "start": "node server.js"
+    }
 
-Part 6: Configure Render for BrowserRouter
+    Preserve the other required properties and dependencies in the file.
 
-BrowserRouter uses routes such as /about and /add.
- Render must send those requests to your React application's
-  index.html so React Router can handle them.
+    Create server/server.js. Begin with the following Express setup:
 
-Open your existing Render Static Site and add the following Rewrite rule
- in the Redirects/Rewrites settings:
-Required Render rewrite rule Setting 	Value
-Source 	/*
-Destination 	/index.html
-Action 	Rewrite
+    const express = require("express");
+    const cors = require("cors");
 
-Use Rewrite, not Redirect. A rewrite serves index.html while keeping the requested route in the browser's address bar.
+    const app = express();
+    const PORT = process.env.PORT || 3000;
 
-Your existing Render build settings from Checkpoint 10 remain unchanged:
-Render build settings Setting 	Value
-Root Directory 	client
-Build Command 	npm ci && npm run build
-Publish Directory 	dist
+    // Middleware
+    app.use(cors());
+    app.use(express.json());
 
-Part 7: Test the checkpoint
+    // Custom request logging middleware
+    app.use((req, res, next) => {
+      console.log(`${req.method} ${req.path}`);
+      next();
+    });
 
-Run the application locally:
+    // In-memory collection
+    const items = [
+      {
+        id: 1,
+        title: "Replace with your project item",
+        category: "Example",
+        description: "Example description"
+      }
+    ];
 
-npm run dev
+    // Implement your REST endpoints here.
 
-Verify that:
+    // Start the server
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`API listening on port ${PORT}`);
+    });
 
-    Home, About, and Add Item are React views;
+    The server must include:
+        cors() middleware so the React frontend can access the API.
+        express.json() middleware to process JSON request bodies.
+        Custom logging middleware that displays the HTTP method and request path.
+        The PORT environment-variable configuration needed for Render.
 
-    navigation uses React Router and does not reload the page;
-    
-    the old temporary About and Add HTML pages are no longer required;
-    the existing collection displays correctly;
-    category filtering and no-results behavior still work;
-    favorites toggle correctly and remain saved after refresh;
-    the Add Item form is controlled;
-    submitting the form adds a new item without reloading the page; and
-    the new item appears in the collection during the current session.
+    Replace the example data with at least six items matching the data model used by your semester project.
 
-Stop the development server and run:
+    Each item must have a unique numeric id and the properties required by your React application. For example, if your React components use title, category, and description, your API objects must provide those properties.
 
-npm run build
+    Implement the following REST endpoints in server.js:
+    Required Express REST API Endpoints Method 	Endpoint 	Required Behavior
+    GET 	/api/health 	Return status 200 and JSON containing {"status":"ok"}.
+    GET 	/api/items 	Return status 200 and a JSON array containing all items.
+    GET 	/api/items/:id 	Return one item matching the requested ID. Return status 404 if the item does not exist.
+    POST 	/api/items 	Read the JSON request body, generate a new unique numeric ID on the server, add the item to the array, and return the created object with status 201.
+    PUT 	/api/items/:id 	Update an existing item using the JSON request body. Preserve the item's ID and return the updated object. Return status 404 if the item does not exist.
+    DELETE 	/api/items/:id 	Remove an existing item from the array. Return an appropriate success status (200 or 204). Return status 404 if the item does not exist.
 
-The production build must complete successfully before you push your checkpoint. Do not commit node_modules or dist.
+    Important: Your Express API must implement every endpoint in the table, even if the React frontend does not use every operation.
+
+    Run the server locally:
+
+    npm start
+
+    Open the following URLs in your browser:
+        http://localhost:3000/api/health
+        http://localhost:3000/api/items
+        http://localhost:3000/api/items/1
+
+    Confirm that the endpoints return the expected JSON responses.
+
+    Test the remaining REST operations using VS Code REST Client, Thunder Client, Postman, curl, or another HTTP client.
+
+    For example, a POST request should send JSON similar to the following, adjusted to match your project's data model:
+
+    POST http://localhost:3000/api/items
+    Content-Type: application/json
+
+    {
+      "title": "New Project Item",
+      "category": "Example",
+      "description": "Created through the REST API"
+    }
+
+    Verify that:
+        GET returns the expected items.
+        POST creates a new item with a unique ID and returns status 201.
+        GET-by-ID can retrieve the newly created item.
+        PUT changes an existing item's data.
+        DELETE removes an item.
+        Requests for nonexistent item IDs return status 404.
+        The terminal displays the HTTP method and path for incoming requests.
+
+    Include reproducible examples of your API requests. You may create a server/api-tests.http file for VS Code REST Client or document equivalent sample requests in your README.md.
+
+    Your examples must cover GET-all, GET-one, POST, PUT, and DELETE.
+
+    Save your server files. Open VS Code Source Control, stage the changes, and create a commit with the message:
+
+    Build Express REST API
+
+    Click Commit and then Sync Changes to push the changes to GitHub.
+
+    Do not commit the node_modules directory.
+
+Stage 2 — Deploy the Express API to Render
+
+Deploy the completed Express API so it can receive requests from your public React application.
+
+    Open Render and select + New > Web Service.
+    Connect the same GitHub repository used for your semester project.
+
+    Configure the Web Service using the following settings:
+        Name: a unique API name, such as citc2375-jdoe-api
+        Branch: main
+        Root Directory: server
+        Runtime/Language: Node
+        Build Command: npm install
+        Start Command: npm start
+        Instance Type: Free
+    Click Create Web Service and verify that the deployment completes successfully.
+
+    When the service shows Live, open its public endpoints. For example:
+
+    https://citc2375-jdoe-api.onrender.com/api/health
+    https://citc2375-jdoe-api.onrender.com/api/items
+
+    Replace the example hostname with your actual Render Web Service URL.
+
+    Confirm that the health endpoint returns the expected JSON and that the items endpoint returns your project data.
+
+    Save the API's base URL. You will use it when connecting the React frontend.
+
+    Example base URL:
+
+    https://citc2375-jdoe-api.onrender.com
+
+    Do not include /api/items in the base URL.
+
+Stage 3 — Connect and Deploy the React Frontend
+
+Your React application must retrieve data from the Express API instead of loading items from a static JSON file. Users must also be able to add a new item through the React interface.
+
+    In client/src, create or update vite-env.d.ts with the following TypeScript environment-variable declarations:
+
+    /// <reference types="vite/client" />
+
+    interface ImportMetaEnv {
+      readonly VITE_API_URL?: string;
+    }
+
+    interface ImportMeta {
+      readonly env: ImportMetaEnv;
+    }
+
+    Open client/src/api.ts. Configure the API base URL using Vite's environment variables:
+
+    const API_URL = (
+      import.meta.env.VITE_API_URL || "http://localhost:3000"
+    ).replace(/\/$/, "");
+
+    The application will use the local Express server during development and the Render API URL after deployment.
+
+    Update the data-loading function in api.ts to request items from the Express API:
+
+    `${API_URL}/api/items`
+
+    The React application must no longer depend on /data.json for its primary item collection.
+
+    Preserve the TypeScript types used by your project, and make sure the returned data matches the structure expected by your React components.
+
+    Implement the API helper functions needed by the React interface.
+
+    At minimum, your frontend must:
+        Use GET /api/items to load items asynchronously.
+        Use POST /api/items to create an item from the React form.
+        Send the new item's data as JSON using the appropriate Content-Type header.
+        Display the newly created item in the application after a successful response, without requiring the user to refresh the page.
+        Handle unsuccessful API responses so the application does not incorrectly report that an operation succeeded.
+
+    Frontend scope: Your React interface is required to use GET and POST. You do not need to create Edit or Delete buttons. However, your Express server must still implement GET-by-ID, PUT, and DELETE, and those endpoints must work when tested directly.
+
+    Preserve the React functionality developed earlier in the semester, including:
+        Reusable components and TypeScript interfaces.
+        React state management and event handling.
+        Navigation and routing.
+        Forms for entering item information.
+        Filtering or searching the item collection.
+        Favorites and their appropriate use of localStorage.
+        Asynchronous data loading.
+
+    Filtering, favorites, and routing must continue to work with items retrieved from the Express API.
+
+    Test the completed application locally using two VS Code integrated terminals.
+
+    In a terminal opened inside server, run:
+
+    npm start
+
+    In another terminal opened inside client, run:
+
+    npm run dev
+
+    Open the React development URL displayed by Vite. Confirm that the application retrieves data from the Express server and that submitting the Add form creates a new item through the API.
+
+    Save all frontend changes. Open VS Code Source Control, stage the changes, and create a commit with the message:
+
+    Connect React frontend to Express API
+
+    Click Commit and then Sync Changes to push the code to GitHub.
+
+    Open the existing React frontend Static Site in Render.
+
+    If your React frontend has not yet been deployed, create a Static Site using the same GitHub repository with these settings:
+        Branch: main
+        Root Directory: client
+        Build Command: npm install && npm run build
+        Publish Directory: dist
+
+    In Render, open the React Static Site's Environment settings.
+
+    Add an environment variable with these values:
+        Key: VITE_API_URL
+        Value: your Express API base URL, such as https://citc2375-jdoe-api.onrender.com
+
+    Do not add the /api/items path or a trailing slash.
+
+    Save the environment variable and select Save, rebuild, and deploy, or otherwise trigger a new frontend build and deployment.
+
+    Important: Vite embeds VITE_API_URL during the build process. The frontend must be rebuilt after this variable is configured or changed.
+
+    If your React application uses React Router with browser-based URLs, configure a rewrite rule for the Static Site in Render under Redirects/Rewrites:
+        Source Path: /*
+        Destination Path: /index.html
+        Action: Rewrite
+
+    This allows users to refresh or directly open a React route without receiving a page-not-found error.
+
+    When both Render services show Live, open the public React frontend URL and verify the following:
+        The initial item collection loads from the deployed Express API.
+        Filtering and searching work correctly.
+        Favorites can be selected and their state is stored appropriately in localStorage.
+        Navigation and routing work, including directly opening a route when applicable.
+        Submitting the Add form successfully creates a new item through the deployed API.
+        The newly created item appears in the React interface.
+
+Important Notes About In-Memory Data and Render
+
+    Your Express API stores items in memory rather than in a database.
+    Items created, updated, or deleted through REST requests remain changed only while that server process continues running.
+    If the server restarts or is redeployed, the collection returns to the initial data defined in server.js.
+    Favorites stored in the browser's localStorage may remain saved, but an item created through POST may no longer exist after the API restarts.
+    Free Render Web Services can become inactive after periods without requests. The first request may take longer while the service starts. Allow it to become available and retry before treating a slow response as an application error.
+
+Data persistence across server restarts is not required for this exam.
+Stage 4 — Documentation and Final Verification
+
+    Update the repository's README.md with the following sections:
+        Project Description: Explain the purpose of your semester project and the type of items it manages.
+        Features: Describe the React application's functionality, including filtering, favorites, routing, and adding items.
+        Technology: Identify the technologies used, including React, TypeScript, Vite, Node.js, Express, CORS, GitHub, and Render.
+        Local Setup: Explain how to install dependencies and run the frontend and backend locally.
+        API Endpoints: Document every required endpoint, including its HTTP method, path, and purpose.
+        Deployment: Include the URLs of the public React frontend and Express API and explain the use of VITE_API_URL.
+        Known Limitation: Explain that the API uses in-memory storage and that modifications are lost when the server process restarts.
+
+    Under API Endpoints, document all required operations:
+        GET /api/health
+        GET /api/items
+        GET /api/items/:id
+        POST /api/items
+        PUT /api/items/:id
+        DELETE /api/items/:id
+
+    Also include sample requests for the five item-related REST operations if they are not provided in a separate server/api-tests.http file.
+
+    Perform a final local test to confirm that the frontend and backend operate correctly.
+
+    Choose File > Save All in VS Code and review any remaining changes in Source Control.
+
+    Verify that the project files and README are ready for the final commit. You will complete the final commit and submission steps in the Submission section below.
+
+Project Demonstration
+
+The project demonstration is a required part of Exam 2 and is worth 25 points.
+
+The purpose of the demonstration is to show that you can explain and demonstrate the full-stack application you created. This is a technical walkthrough, not a formal speech or professionally edited presentation.
+
+Your demonstration must show the deployed React application, demonstrate communication with the Express API, and highlight selected portions of your React, TypeScript, and Express code.
+
+Choose one of the following formats.
+Option A: Video Demonstration
+
+Create a screen recording approximately 4–6 minutes long. Show your deployed React application, relevant portions of your project in Visual Studio Code, and examples of your Express API.
+
+Explain the project through narration or clear on-screen annotations. You do not need to appear on camera, use a webcam, or professionally edit the recording.
+
+Video hosting and submission:
+
+    Upload your completed recording to a video-hosting service such as YouTube or Vimeo.
+    Your video may be unlisted. An unlisted YouTube video does not appear in public searches but can be viewed by anyone who has its link. You do not need to make your video public.
+    Do not set your video to Private or use permissions that require the instructor to request access. The instructor must be able to view your recording directly using the link you provide.
+    Copy the video's direct viewing URL and include it in your EXAM2_SUBMISSION.txt file.
+    Paste the same URL into the Comments field when uploading your project ZIP to this Brightspace assignment.
+    Before submitting, open the video link in a private/incognito browser window to verify that it plays without requiring the viewer to sign in or request permission.
+
+Do not upload the video file itself to Brightspace or include it in your project ZIP. Submit the video link as described above.
+Option B: Document or Slideshow
+
+Create a short Word document, PowerPoint presentation, or PDF containing screenshots of your deployed React application, API requests and responses, and selected code snippets.
+
+A reasonable length is approximately 2–4 document pages or 4–6 presentation slides. Include short explanations, captions, or annotations with your screenshots.
+
+Your screenshots must provide clear evidence of the required functionality. For example, you might show the deployed React interface, an item being added, an API response, and the code responsible for an operation.
+
+You do not need to write an essay or create a professionally designed presentation.
+
+Save your demonstration as Exam2_Demonstration_YourName using the appropriate file extension (.docx, .pptx, or .pdf). Include this file in your project ZIP.
+
+Both formats are graded using the same criteria. Choose the format that allows you to demonstrate your project most effectively.
+Required Demonstration Content
+
+Your demonstration must include all five areas below. You may use a combination of live demonstrations, code explanations, screenshots, and API testing evidence as appropriate for your selected format.
+
+    Project Overview and React Functionality
+        State the purpose of your semester project and explain what type of items your application manages.
+        Show the publicly deployed React frontend.
+        Show the collection of items retrieved from the API.
+        Demonstrate navigation and routing between the application's pages or views.
+        Demonstrate filtering or searching the collection.
+        Demonstrate favorites and explain how localStorage is used to preserve favorite selections.
+
+    React, TypeScript, and Asynchronous Data Loading
+        Show at least one meaningful React component in Visual Studio Code.
+        Identify an example of React state and explain how that state affects the interface.
+        Show the TypeScript API module (api.ts).
+        Identify the asynchronous GET request used to retrieve items from the Express API.
+        Show how the React application uses the returned data to display items.
+        Identify the POST request used to submit new items through the React form.
+
+    Express Server and REST API
+        Show the server/server.js file in Visual Studio Code.
+        Identify the in-memory array containing your project items.
+        Explain the purpose of express.json(), cors(), and your custom request-logging middleware.
+        Show the Express route handlers for the required REST operations.
+        Demonstrate that GET /api/items returns JSON data from the deployed API.
+        Demonstrate a successful POST request, either through the React form or an HTTP client.
+        Show or explain how GET-by-ID, PUT, and DELETE are implemented. You may use your API testing file or HTTP client to provide evidence of these operations.
+        Identify at least one example of an appropriate HTTP status code, such as 201 for a created item or 404 for an item that does not exist.
+
+    Frontend and Backend Integration
+        Show the deployed React application communicating with the deployed Express API.
+        Demonstrate adding a new item through the React form.
+        Show that the new item appears in the application after a successful API response.
+        Show the VITE_API_URL configuration in your code and explain how the frontend determines which API server to use.
+        Explain why new items are not permanently stored when the Express server restarts.
+
+    GitHub and Render Deployment
+        Show your GitHub repository containing the client and server folders.
+        Show evidence of meaningful commits made throughout the semester.
+        Identify your deployed React Static Site and Express Web Service.
+        Provide both public Render URLs.
+        Demonstrate that the deployed frontend and the API's public /api/health or /api/items endpoint are accessible.
+        Briefly identify the information included in your project's README.md.
+
+Demonstration Grading Guidelines
+
+The demonstration is graded on the completeness and clarity of the technical evidence you provide. It is not graded on video editing, public speaking ability, graphic design, or presentation software skills.
+
+You do not need to explain every line of code. Focus on showing that you understand the major components of your application, how data moves between React and Express, and how the completed system operates.
+
+For a video, you may prepare API requests and open relevant source files before beginning your recording. You do not need to type every request or recreate the application during the demonstration.
+
+For a document or slideshow, include enough screenshots and explanations to demonstrate the required functionality. Screenshots without meaningful explanations may not provide sufficient evidence of understanding.
+
+The demonstration provides evidence of your work, but it does not replace the project itself. The instructor will also inspect the submitted source files, GitHub repository, and deployed applications when evaluating the technical requirements.
+Rubric (100 Points)
+Exam 2 Final Semester Project Grading Rubric Assessment Criterion 	Points
+React Frontend Functionality
+
+Existing components, state management, routing, forms, filtering, favorites, and appropriate localStorage behavior remain functional.
+	15
+Asynchronous Loading and TypeScript Integration
+
+The application uses its TypeScript API module to load data asynchronously, handles API responses, and maintains appropriate TypeScript types.
+	10
+Express REST API
+
+The server correctly implements Express, JSON middleware, CORS, custom logging middleware, required REST endpoints, and appropriate HTTP status codes.
+
+    Server setup, middleware, and health endpoint: 4 points
+    GET all items: 3 points
+    GET item by ID and 404 handling: 3 points
+    POST item with server-generated ID: 4 points
+    PUT item and 404 handling: 3 points
+    DELETE item and 404 handling: 3 points
+
+	20
+Full-Stack Integration and Deployment
+
+The deployed React frontend successfully retrieves items from the deployed Express API, creates items using POST, and uses VITE_API_URL correctly.
+	15
+GitHub and Project Documentation
+
+The GitHub repository contains the completed source code and meaningful commits. The README documents the project, setup, endpoints, deployment URLs, and in-memory limitation. API test requests are provided.
+	10
+Final Submission and Verification
+
+The ZIP contains the required source files, both public URLs function correctly, and the final GitHub commit corresponds to the deployed application.
+	5
+Project Demonstration
+
+The demonstration clearly and accurately presents the required application functionality, React and TypeScript implementation, Express REST API, frontend/backend integration, and GitHub/Render deployment.
+	25
+Total 	100
+Project Demonstration Rubric — 25 Points
+Project Demonstration Assessment Criteria Demonstration Criterion 	Points
+Project Overview and React Functionality
+
+Clearly explains the project's purpose and demonstrates the deployed interface, collection items, navigation, filtering, favorites, and localStorage behavior.
+	5
+React, TypeScript, and Asynchronous Loading
+
+Identifies meaningful React components and state, demonstrates the TypeScript API module, and explains asynchronous GET and POST operations.
+	5
+Express Server and REST API
+
+Identifies the server's data collection, middleware, required REST endpoints, and relevant HTTP status codes, with evidence of API functionality.
+	5
+Frontend and Backend Integration
+
+Demonstrates communication between the deployed React frontend and Express API, successfully adds an item, identifies the API URL configuration, and explains the in-memory data limitation.
+	5
+GitHub, Deployment, and Overall Completeness
+
+Shows the repository, commit history, public Render deployments, and provides a complete and understandable technical walkthrough.
+	5
+Total 	25
+Submission
+Part A: Finalize the Project
+
+    In VS Code, update README.md and complete all final project corrections. Choose File > Save All.
+
+    Open Source Control (Ctrl+Shift+G). Review the changed files by clicking them, then click the + beside Changes to stage all final project changes.
+
+    Enter the following commit message in the Source Control message box:
+
+    Submit Exam 2 final semester project
+
+    Click Commit.
+
+    Click Sync Changes to push the final Exam 2 commit to GitHub. Complete GitHub authentication if VS Code asks.
+
+    Open the repository on GitHub, refresh the page, and verify that the latest commit is Submit Exam 2 final semester project.
+
+    Click that latest commit on GitHub and copy its short commit identifier.
+
+    Open Render and verify that both the React Static Site and Express Web Service have deployed the final GitHub commit. If necessary, manually deploy the latest commit.
+
+    Wait until both services show Live. Test the public React frontend and Express API URLs in a private/incognito browser window.
+
+Part B: Prepare the Submission Files
+
+    Complete your project demonstration.
+        Video: Upload your recording to YouTube or another video-hosting service, set the visibility to Unlisted or Public, and copy its direct viewing URL.
+        Document/slideshow: Save your completed Word document, PowerPoint presentation, or PDF using the required filename.
+
+    At the repository root in VS Code, create EXAM2_SUBMISSION.txt containing:
+        Your name.
+        GitHub repository URL.
+        Render React frontend URL.
+        Render Express API URL.
+        The short identifier of your final Exam 2 commit.
+        Demonstration format: Video or Document/Slideshow.
+        If submitting a video: The direct URL to your hosted video.
+
+    You may use the following format:
+
+    Exam 2: Final Semester Project
+
+    Name:
+    GitHub Repository:
+    React Frontend URL:
+    Express API URL:
+    Final Commit ID:
+    Demonstration Format:
+    Demonstration Video URL (if applicable):
+
+    This file is documentation for the ZIP. Do not create another Git commit after this step.
+
+    If you created a document or slideshow, include the demonstration file in the ZIP when preparing your submission.
+
+    If you created a video, verify that its URL works in a private/incognito browser window. You do not need to include the video file in the ZIP.
+
+Part C: Upload to Brightspace
+
+    Close any running development servers in VS Code.
+
+    In Windows File Explorer, create a ZIP backup of your completed repository folder.
+
+    Your ZIP must contain:
+        The complete client source folder.
+        The complete server source folder.
+        The project README.md.
+        The required package.json and package-lock.json files for both applications.
+        The EXAM2_SUBMISSION.txt file.
+        Any other configuration or source files needed to install and run the project.
+        If you selected the document/slideshow option: The completed demonstration file.
+
+    Exclude the following from your ZIP:
+        All node_modules directories.
+        The .git directory.
+        Generated dist folders.
+        Any .env files containing private credentials or secrets.
+
+    Do not exclude your application source code, package lockfiles, or required configuration files.
+
+    Name the archive:
+
+    Exam2_SemesterProject_YourName.zip
+
+    Replace YourName with your name.
+
+    Upload the ZIP file to this Brightspace assignment.
+
+    If you selected the video demonstration option: Paste the direct URL to your hosted video into the Comments field on the Brightspace assignment submission page. This must be the same URL included in EXAM2_SUBMISSION.txt.
+
+    Verify that your ZIP includes EXAM2_SUBMISSION.txt and that your instructor can access your demonstration.
+
+    Submit the assignment.
+
+Final Submission Checklist
+
+    My completed React frontend retains the required semester-project features.
+    My Express API contains at least six project-specific items.
+    All required REST endpoints work correctly.
+    My React application uses GET and POST to communicate with the Express API.
+    My frontend uses the correct VITE_API_URL configuration.
+    My completed project is committed to GitHub.
+    My GitHub repository contains the client and server source folders and an updated README.
+    Both Render services are Live and work in a private/incognito browser window.
+    I have completed a project demonstration covering the required technical areas.
+    My ZIP contains the project and EXAM2_SUBMISSION.txt.
+    If I chose the document/slideshow option, my demonstration file is included in the ZIP.
+    If I chose the video option, my recording is hosted online, the direct viewing URL is in EXAM2_SUBMISSION.txt, and I have pasted that URL into the Brightspace submission Comments field.
+    I have verified that the instructor can access my submitted demonstration.
