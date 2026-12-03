@@ -50,9 +50,53 @@ week 13: more react stuff, added a new thing to the about
 week 14: added type script and finally added the 3 other games
 
 ## Project Description
-
+Project Description: Explain the purpose of your semester project and the type of items it manages.
 this is a collection of games for my semester project.
 
 ## Current Features
+Features: Describe the React application's functionality, including filtering, favorites, routing, and adding items.
 
 3 games, a about page, a add page that does not save any data, and a java command in the console
+Features: Describe the React application's functionality, including filtering, favorites, routing, and adding items.
+
+## Technology
+The frontend uses React and TypeScript, with Vite for development and building. The backend uses Node.js and Express to provide the API, while CORS allows the frontend to communicate with it. GitHub hosts the source repository, and Render hosts the deployed frontend and API.
+
+## Local Setup
+
+Run these commands in separate terminals:
+
+Backend: `cd server && npm install && npm start`
+
+Frontend: `cd client && npm install && npm run dev`
+
+Open the address printed by Vite. The API defaults to `http://localhost:3000`.
+
+## API Endpoints
+The API provides the following endpoints for checking its status and managing games:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Check whether the API is running. |
+| GET | `/api/items` | Retrieve all games. |
+| GET | `/api/items/:id` | Retrieve a game by its ID. |
+| POST | `/api/items` | Add a game. |
+| PUT | `/api/items/:id` | Update a game by its ID. |
+| DELETE | `/api/items/:id` | Delete a game by its ID. |
+
+The API uses in-memory storage, so changes are lost when the server restarts.
+
+## Deployment
+Deployment: Include the URLs of the public React frontend and Express API and explain the use of VITE_API_URL.
+
+heres the render websites
+
+website\/
+https://citc2375-dfox-project.onrender.com/
+api\/
+https://citc2375-semester-project-api.onrender.com/
+
+## Known Limitation
+Known Limitation: Explain that the API uses in-memory storage and that modifications are lost when the server process restarts.
+
+server does not save new stuff after restarting.
